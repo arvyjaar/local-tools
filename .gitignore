@@ -4,6 +4,13 @@
 !.env.dist
 .aws/
 
+# OpenSpec project files, skills and commands
+/openspec/
+/.agents/skills/.openspec-target
+/.agents/skills/openspec-*/
+/.claude/skills/openspec-*/
+/.claude/commands/opsx/
+
 # Builds and editor settings
 bin/
 .idea/
