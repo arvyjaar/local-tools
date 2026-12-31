@@ -91,7 +91,7 @@ func newHandler(ctx context.Context, log zerolog.Logger, getenv func(string) str
 	shell := ui.NewShell(log, docker.Section, s3.Section)
 
 	mux := http.NewServeMux()
-	shell.Mount(mux, s3.Section)
+	shell.Mount(mux)
 
 	if err := mountS3(ctx, mux, shell, log, getenv); err != nil {
 		return nil, err

@@ -33,21 +33,14 @@ func NewShell(log zerolog.Logger, sections ...Section) *Shell {
 	return &Shell{sections: sections, log: log}
 }
 
-// Mount registers what belongs to no section: the shared static files, the health check, and the
-// root address, which leads to the first section. With a query it leads to formerRoot, the section that
-// used to be at the root, so that old links into it still work.
-func (s *Shell) Mount(mux *http.ServeMux, formerRoot Section) {
+// Mount registers shared static files, the health check and the root redirect to the first section.
+func (s *Shell) Mount(mux *http.ServeMux) {
 	static, _ := fs.Sub(assets, "static")
 
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServerFS(static)))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "ok") })
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		target := s.sections[0].Path
-		if r.URL.RawQuery != "" {
-			target = formerRoot.Path + "?" + r.URL.RawQuery
-		}
-
-		http.Redirect(w, r, target, http.StatusFound)
+		http.Redirect(w, r, s.sections[0].Path, http.StatusFound)
 	})
 }
 

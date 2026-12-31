@@ -40,12 +40,12 @@ func get(h http.Handler, target string) *httptest.ResponseRecorder {
 	return rec
 }
 
-func TestRootAndOldAddressesRedirect(t *testing.T) {
+func TestRootAndSectionRedirects(t *testing.T) {
 	h := newTestApp(t, validS3)
 
 	for target, want := range map[string]string{
 		"/":                         "/docker/",
-		"/?prefix=reports/&q=jan":   "/s3/?prefix=reports/&q=jan",
+		"/?prefix=reports/&q=jan":   "/docker/",
 		"/s3":                       "/s3/",
 		"/s3?prefix=reports%2F2026": "/s3/?prefix=reports%2F2026",
 	} {

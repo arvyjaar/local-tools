@@ -27,7 +27,7 @@ func TestBrowser(t *testing.T) {
 	}
 	h := newProtectedTestServer(t, newFakeStore("a/file", "b/other", "small", "longer"), "a/")
 	mux := http.NewServeMux()
-	ui.NewShell(zerolog.Nop(), Section).Mount(mux, Section)
+	ui.NewShell(zerolog.Nop(), Section).Mount(mux)
 	// Hold both a navigation and a change until the browser has opened another folder.
 	release := make(chan struct{})
 	mux.HandleFunc("POST /release", func(w http.ResponseWriter, r *http.Request) { close(release) })

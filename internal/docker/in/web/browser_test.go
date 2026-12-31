@@ -22,7 +22,7 @@ func TestBrowser(t *testing.T) {
 	}
 	d := dockertest.Default().Start(t)
 	mux := http.NewServeMux()
-	ui.NewShell(zerolog.Nop(), Section).Mount(mux, Section)
+	ui.NewShell(zerolog.Nop(), Section).Mount(mux)
 	mux.Handle(Section.Path, newTestHandler(t, d.Socket))
 	uitest.Run(t, mux, Section.Path, browserChecks)
 	if changes := d.Changed(); len(changes) != 0 {
