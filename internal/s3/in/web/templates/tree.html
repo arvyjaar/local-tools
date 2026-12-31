@@ -1,0 +1,22 @@
+{{/*
+  One level of the sidebar tree. Folder links are boosted by the layout. An unloaded node has a
+  placeholder <ul> that fetches its children the first time the node is opened and replaces itself.
+*/}}
+{{define "tree"}}
+<ul class="tree" data-children-of="{{.Prefix}}" data-loaded="true"{{if .Root}} id="tree-nodes"{{end}}{{if .Empty}} data-empty{{end}}>
+  {{range .Nodes}}
+  <li>
+    <details data-prefix="{{.Key}}"{{if .Open}} open{{end}}>
+      <summary{{if .Current}} class="current"{{end}}>
+        <a href="{{.URL}}" title="{{.Name}}">{{template "icon" "folder"}}{{.Name}}{{if .Protected}} {{template "icon" "lock"}}{{end}}</a>
+      </summary>
+      {{if .Loaded}}{{template "tree" .Children}}{{else}}
+      <ul class="tree" data-children-of="{{.Key}}"
+          data-local-read hx-get="{{.ChildrenURL}}" hx-trigger="toggle once from:closest details" hx-target="this" hx-swap="outerHTML">
+        <li class="tree-loading">Loading…</li>
+      </ul>{{end}}
+    </details>
+  </li>
+  {{end}}
+</ul>
+{{end}}

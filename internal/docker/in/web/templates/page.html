@@ -1,0 +1,75 @@
+{{define "title"}}{{.Title}} · Docker{{end}}
+
+{{define "head"}}
+  <link rel="stylesheet" href="/docker/static/docker.css">
+  <script type="module" src="/docker/static/docker.js"></script>
+{{end}}
+
+{{define "sidebar"}}{{template "pages" .}}{{template "mac"}}{{end}}
+
+{{/* A fragment carries the sidebar along (hx-swap-oob), since it is outside of what is replaced.
+     hx-sync: opening a page drops one that is still loading, so that it does not show up later. */}}
+{{define "pages"}}
+<nav id="docker-pages" class="pages" aria-label="Docker" hx-sync="this:replace"{{if .Partial}} hx-swap-oob="true"{{end}}>
+  <span class="sidebar-label">Docker</span>
+  {{range .Pages}}<a href="{{.URL}}"{{if .Current}} class="current" aria-current="page"{{end}}>{{template "icon" .Icon}}{{.Title}}</a>
+  {{end}}
+  {{template "docker-state" .Running}}
+</nav>
+{{end}}
+
+{{define "docker-state"}}<span id="docker-state" class="docker-state badge badge-{{if .}}ok{{else}}off{{end}}">{{if .}}Docker is running{{else}}Docker is not running{{end}}</span>{{end}}
+
+{{define "content"}}
+{{if .Partial}}<title>{{template "title" .}}</title>{{template "pages" .}}{{end}}
+<header class="page-head">
+  <h1 class="page-title">{{.Title}}</h1>
+  <button type="button" class="refresh" hx-get="{{.RefreshURL}}" hx-target="#content" hx-disabled-elt="this">{{template "icon" "restart"}}Refresh</button>
+</header>
+{{if .Offline}}
+<div class="card">
+  <p><strong>Docker is not running.</strong> It runs inside Colima, which is probably stopped.</p>
+  <button type="button" class="primary" hx-post="/docker/colima/act?action=start">{{template "icon" "start"}}Start Colima</button>
+</div>
+{{else}}{{template "body" .Data}}
+{{end}}
+{{end}}
+
+{{define "extra"}}
+<dialog id="logs" class="side-panel" data-panel aria-label="Container logs"><div id="logs-body"></div></dialog>
+{{end}}
+
+{{/* ---- parts of the lists ---- */}}
+
+{{define "selection"}}
+<form id="selection" data-selection data-confirm-action="Remove" hx-post="{{.}}" hx-confirm="Remove the selected items?"
+      data-confirm-detail="This cannot be undone." data-confirm-why="This deletes data."
+      hx-disabled-elt="find button[type=submit]">
+  {{template "selection-bar" "Remove"}}
+</form>
+{{end}}
+
+{{define "selection-bar"}}
+  <div class="selection-bar" hidden>
+    <span class="selection-count" aria-live="polite"></span>
+    <button type="submit" class="danger-solid">{{.}}</button>
+    <button type="button" data-clear-selection>Clear</button>
+  </div>
+{{end}}
+
+{{define "select-all"}}<th class="select">{{if .Removable}}<input type="checkbox" class="select-all" title="Select all that can be removed">{{end}}</th>{{end}}
+
+{{define "cluster"}}{{if .}}<span class="tag" title="Protected: it belongs to a k3d cluster">{{template "icon" "lock"}} {{.}}</span>{{end}}{{end}}
+
+{{define "size"}}{{if .Known}}<td class="num" data-size="{{.Size}}">{{.SizeText}}</td>{{else}}<td class="num muted" title="Docker does not know the size">?</td>{{end}}{{end}}
+
+{{define "logs"}}
+<div class="panel-head">
+  <h2>{{.Container.Name}}</h2>
+  <span class="badge badge-{{.Badge}}">{{.Container.Status}}</span>
+  <button type="button" hx-get="{{.LogsURL}}" hx-target="#logs-body">{{template "icon" "restart"}}Refresh</button>
+  <button type="button" commandfor="logs" command="close" autofocus>Close</button>
+</div>
+<p class="dialog-error" role="alert"></p>
+<pre class="log" data-scroll-end tabindex="0">{{if .Text}}{{.Text}}{{else}}No output yet.{{end}}</pre>
+{{end}}

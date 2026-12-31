@@ -1,0 +1,45 @@
+{{define "cleanup"}}
+<div class="toolbar">
+  {{if .Clusters}}<span class="cleanup-protection">{{template "icon" "lock"}} Protected k3d {{.Clusters}}</span>{{end}}
+  {{if .HasItems}}<span class="resource-count">About {{.Total}} reclaimable</span>{{end}}
+</div>
+{{if .HasItems}}
+<form id="cleanup" hx-post="/docker/cleanup" hx-confirm="Clean up?" data-confirm-detail="This cannot be undone." data-confirm-action="Clean up"
+      data-confirm-why="This deletes data." hx-disabled-elt="find button[type=submit]">
+  <div class="table-wrap">
+  <table class="listing" aria-label="Cleanup candidates">
+    <thead><tr><th colspan="2">Resource</th><th class="num">Reclaimable</th></tr></thead>
+    {{range $group := .Groups}}
+    <tbody class="cleanup-group">
+      <tr class="group-row">
+        <th class="select"><input type="checkbox" class="group-all" aria-label="Select all {{.Title}}"{{if .Ticked}} checked{{end}}></th>
+        <th scope="rowgroup">
+          <button type="button" class="group-head cleanup-toggle" aria-expanded="true">{{.Title}} <span class="group-count">{{.Count}}</span></button>
+          <span class="cleanup-hint">{{.Hint}}</span>
+        </th>
+        <th class="num">{{.Total}}</th>
+      </tr>
+      {{range .Items}}
+      <tr>
+        <td class="select"><input type="checkbox" class="cleanup-item" id="cleanup-{{$group.Kind}}-{{.ID}}" name="{{$group.Kind}}" value="{{.ID}}" data-bytes="{{.Size}}"{{if $group.Ticked}} checked{{end}}{{if .ToType}} data-to-type="{{.ToType}}"{{end}}></td>
+        <td class="name"><label for="cleanup-{{$group.Kind}}-{{.ID}}" title="{{.ID}}">{{.DisplayName}} <span class="muted">{{.Detail}}</span></label></td>
+        <td class="num">{{.SizeText}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+    {{end}}
+    {{if .BuildCache}}
+    <tbody>
+      <tr class="group-row">
+        <th class="select"><input type="checkbox" class="cleanup-item" id="cleanup-cache" name="cache" value="all" data-bytes="{{.BuildCache}}" checked></th>
+        <th scope="row"><label for="cleanup-cache">Build cache<span class="cleanup-hint">The next image builds take longer.</span></label></th>
+        <th class="num">{{.CacheSize}}</th>
+      </tr>
+    </tbody>
+    {{end}}
+  </table>
+  </div>
+  {{template "selection-bar" "Clean up…"}}
+</form>
+{{else}}<div class="table-wrap"><table class="listing"><tbody><tr><td class="empty">{{template "icon" "cleanup"}}Nothing to clean up.</td></tr></tbody></table></div>{{end}}
+{{end}}

@@ -1,0 +1,10 @@
+{{define "title"}}{{.Name}} unavailable · Local Tools{{end}}
+
+{{define "content"}}
+<h1 class="page-title">{{.Name}} is unavailable</h1>
+<p>Fix these settings in <code>.env</code> and restart the app:</p>
+<ul>
+  {{range .Problems}}<li>{{.}}</li>
+  {{end}}
+</ul>
+{{end}}

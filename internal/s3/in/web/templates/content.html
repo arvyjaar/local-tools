@@ -1,0 +1,67 @@
+{{define "content"}}
+{{/* htmx takes a top-level <title> from the response as the page title. */}}
+{{if .Partial}}<title>{{template "title" .}}</title>{{end}}
+<nav class="crumbs" aria-label="Folder path" data-prefix="{{.Prefix}}">
+  {{template "icon" "bucket"}}
+  {{if .Crumbs}}<a href="/s3/">{{.Bucket}}</a>{{else}}<span class="crumb-current">{{.Bucket}}</span>{{end}}
+  {{range .Crumbs}}<span class="sep">{{template "icon" "next"}}</span>{{if .Current}}<span class="crumb-current">{{.Name}}</span>{{else}}<a href="{{.URL}}">{{.Name}}</a>{{end}}{{end}}
+</nav>
+
+<section class="toolbar">
+  {{/* The query goes into the address bar (the server sends HX-Replace-Url); hx-sync drops a
+       search still running when the next one starts. */}}
+  <label class="search-field">{{template "icon" "search"}}
+  <input aria-label="Search files and folders" class="search" type="search" name="q" value="{{.Query}}"
+         placeholder="Search {{if .Prefix}}in this folder{{else}}the bucket{{end}}…"
+         autocomplete="off" spellcheck="false"
+         hx-get="{{.SearchURL}}" hx-trigger="input changed delay:300ms, search"
+         hx-sync="this:replace" hx-target="#results">
+    <kbd>/</kbd>
+  </label>
+
+  <div class="toolbar-actions">
+    <button type="button" commandfor="new-folder" command="show-modal">{{template "icon" "plus"}}New folder</button>
+    {{/* Opens the file picker of #upload-form (page.html); files can also be dropped on the page. */}}
+    <button type="button" class="primary upload-button" data-upload>
+      <span class="when-idle">{{template "icon" "upload"}}Upload files</span><span class="when-busy">Uploading…</span>
+    </button>
+  </div>
+</section>
+
+<div id="results" data-shows-loading>{{template "results" .}}</div>
+
+{{/* Rows' checkboxes belong to this form (form="selection"). ui.js keeps the bar and the
+     confirmation question in step with what is checked. */}}
+<form id="selection" data-selection hx-post="{{.DeleteURL}}" hx-confirm="Delete the selected items?"
+      data-confirm-detail="Folders are deleted with everything inside them. This cannot be undone."
+      hx-disabled-elt="find button[type=submit]">
+  <div class="selection-bar" hidden>
+    <span class="selection-count"></span>
+    <button type="submit" class="danger-solid">Delete</button>
+    <button type="button" data-clear-selection>Clear</button>
+  </div>
+</form>
+
+{{/* Opened by the "New folder" button. On success the response replaces #content, which removes
+     the dialog; on an error it stays open with the name kept and shows the error in .dialog-error. */}}
+<dialog id="new-folder" data-reset-on-close class="form-dialog" aria-labelledby="new-folder-title">
+  <form hx-post="{{.CreateURL}}" hx-disabled-elt="find button[type=submit]">
+    <h2 id="new-folder-title" class="dialog-title">{{template "icon" "folder"}} New folder</h2>
+    <p class="dialog-detail">In <strong>{{.Bucket}}/{{.Prefix}}</strong></p>
+    <label class="field">
+      <span>Name</span>
+      <input type="text" name="name" required maxlength="255" pattern="[^\/]+" title="A name without slashes"
+             autocomplete="off" spellcheck="false" autofocus>
+    </label>
+    <p class="dialog-error" role="alert"></p>
+    <label class="check-option">
+      <input type="checkbox" name="protected" value="true">
+      <span><strong>Protected</strong><br><span class="muted">Deleting it will require typing its name.</span></span>
+    </label>
+    <div class="dialog-actions">
+      <button type="button" commandfor="new-folder" command="close">Cancel</button>
+      <button type="submit" class="primary">Create</button>
+    </div>
+  </form>
+</dialog>
+{{end}}

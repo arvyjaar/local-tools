@@ -1,0 +1,51 @@
+@import "./css/tokens.css";
+@import "./css/controls.css";
+@import "./css/tables.css";
+@import "./css/panels.css";
+@import "./css/navigation.css";
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.icon {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  vertical-align: -.23em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+main { min-width: 0; width: 100%; max-width: 1540px; margin-inline: auto; padding: 30px clamp(20px, 2.8vw, 46px) 84px; }
+
+/* --- Narrow screens: the sidebar becomes a header --- */
+
+@media (max-width: 800px) {
+  main { padding: 16px 16px 96px; }
+}
+
+@media (max-width: 640px) {
+  .toasts { right: 16px; bottom: 16px; }
+  .listing .modified { display: none; }
+  .listing :is(td, th) { padding-inline: 7px; }
+  .listing .select { padding-left: 9px; padding-right: 0; }
+  .listing button.copy { padding: 3px; margin: 0; }
+  .listing .actions { white-space: normal; min-width: 50px; }
+  .page-title { font-size: 23px; }
+  .toolbar-actions { flex: 1; }
+  .toolbar-actions button { flex: 1; }
+  .selection-bar { bottom: 16px; }
+}

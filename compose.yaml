@@ -1,0 +1,16 @@
+# RustFS, a local S3 server for `make test-integration` and for trying the app without a real S3.
+# The app itself runs on the Mac, not in a container: see `make run`.
+services:
+  rustfs:
+    image: rustfs/rustfs:1.0.4
+    ports:
+      - "127.0.0.1:9000:9000" # S3 API
+      - "127.0.0.1:9001:9001" # RustFS console
+    environment:
+      RUSTFS_ACCESS_KEY: localadmin
+      RUSTFS_SECRET_KEY: localadmin
+    volumes:
+      - rustfs-data:/data
+
+volumes:
+  rustfs-data:

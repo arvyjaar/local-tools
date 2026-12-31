@@ -1,0 +1,60 @@
+/* --- Controls --- */
+
+input[type=text], input[type=search], select {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+button {
+  padding: 8px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: progress; }
+
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.primary:hover { filter: brightness(1.1); }
+button.danger-solid { background: var(--danger-solid); border-color: var(--danger); color: var(--on-danger); }
+button.danger-solid:hover { filter: brightness(1.1); }
+button.danger-solid:disabled { opacity: .4; filter: none; cursor: not-allowed; }
+
+/* Row actions: text buttons that get a frame on hover. */
+button.ghost, button.danger { padding: 2px 8px; border-color: transparent; background: none; }
+button.ghost { color: var(--muted); }
+button.ghost:hover { border-color: var(--border); color: var(--text); }
+button.danger { color: var(--danger); }
+button.danger:hover { border-color: var(--danger); }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--muted); }
+button, input, select { transition: background var(--ease), border-color var(--ease), box-shadow var(--ease); }
+button, select { font-weight: 550; font-size: 13px; }
+select { cursor: pointer; }
+button .icon { margin-right: 6px; }
+button.primary { box-shadow: 0 1px 3px #085d5524; }
+button:not(:disabled):active { transform: translateY(1px); }
+input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+input:is([type=text],[type=search]):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.search-field { position: relative; flex: 1 1 230px; min-width: 0; max-width: 480px; color: var(--muted); }
+.search-field .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); }
+.search-field input.search { width: 100%; padding: 8px 39px 8px 38px; }
+.search-field kbd { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); padding: 2px 6px; border: 1px solid var(--border); border-radius: 5px; background: var(--subtle); font: 12px var(--mono); pointer-events: none; }
+.search-field:focus-within kbd, .search-field:has(input:not(:placeholder-shown)) kbd { display: none; }
+@media (max-width: 640px) { .search-field { max-width: none; } }
+
+input::placeholder { color: var(--muted); opacity: 1; }

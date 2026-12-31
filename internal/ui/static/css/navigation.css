@@ -1,0 +1,142 @@
+/* Each tool owns the contents of the second column. */
+:root {
+  --rail-width: 82px;
+  --sidebar-width: 212px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: var(--rail-width) var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.tool-rail, .sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tool-rail {
+  background: var(--rail);
+  color: var(--rail-ink);
+  z-index: 4;
+}
+.brand {
+  display: grid;
+  place-items: center;
+  height: 84px;
+  flex: none;
+}
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rail-current) transparent;
+  padding: 6px 7px;
+}
+.sections a, .sidebar-toggle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 550;
+  border-radius: 12px;
+  transition: background var(--ease), color var(--ease);
+}
+.sections a {
+  position: relative;
+  min-height: 60px;
+  flex: none;
+  padding: 8px 1px;
+}
+.sections a span {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  letter-spacing: -.01em;
+  text-align: center;
+  text-overflow: ellipsis;
+}
+.tool-rail .icon { width: 22px; height: 22px; margin: 0; stroke-width: 1.65; }
+.tool-rail :focus-visible { outline: 2px solid var(--rail-active); outline-offset: -2px; }
+.sections a:hover, .sidebar-toggle:hover { color: white; text-decoration: none; background: #ffffff10; }
+.sections a.current { background: var(--rail-current); color: var(--rail-active); }
+.sections a.current::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  width: 3px;
+  height: 26px;
+  border-radius: 0 3px 3px 0;
+  background: currentColor;
+}
+.sidebar-toggle {
+  display: none;
+  background: transparent;
+  border: none;
+  align-self: center;
+  margin: auto 0 16px;
+  padding: 12px;
+}
+.sidebar {
+  border-right: 1px solid var(--border);
+  background: var(--sidebar);
+  overflow: auto;
+}
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 84px;
+  padding: 0 23px;
+}
+.brand-name { font-size: 19px; font-weight: 700; letter-spacing: -.04em; }
+.pages { display: flex; flex-direction: column; gap: 4px; padding: 0 12px; flex-shrink: 0; }
+.sidebar-label { padding: 6px 11px 9px; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; }
+.pages a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-weight: 530;
+  border-radius: var(--radius);
+  transition: background var(--ease), color var(--ease);
+}
+.pages a .icon { width: 18px; height: 18px; }
+.pages a:hover { color: var(--accent); background: var(--surface); text-decoration: none; }
+.pages a.current { background: var(--selected); color: var(--accent); font-weight: 640; }
+
+@media (min-width: 801px) {
+  .layout .selection-bar { left: calc((100% + var(--rail-width) + var(--sidebar-width)) / 2); }
+  .sidebar-toggle { display: flex; }
+  :root[data-sidebar-collapsed] { --sidebar-width: 0px; }
+  :root[data-sidebar-collapsed] .sidebar { display: none; }
+  :root[data-sidebar-collapsed] main { grid-column: 3; }
+  :root[data-sidebar-collapsed] .sidebar-toggle .icon { transform: scaleX(-1); }
+}
+
+/* The same links form a horizontally scrollable strip on narrow screens. */
+@media (max-width: 800px) {
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
+  .tool-rail, .sidebar { position: relative; height: auto; }
+  .tool-rail { flex-direction: row; align-items: center; }
+  .brand { height: 60px; width: 60px; }
+  .brand img { width: 32px; height: 32px; }
+  .sections { flex-direction: row; padding: 7px 10px 7px 0; }
+  .sections a { min-height: 40px; flex-direction: row; gap: 7px; padding: 8px 12px; border-radius: var(--radius); font-size: 13px; }
+  .sections a.current::before { width: 24px; height: 3px; bottom: -7px; left: calc(50% - 12px); border-radius: 3px 3px 0 0; }
+  .sections a .icon { width: 18px; height: 18px; }
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
+  .sidebar-head, .sidebar-label { display: none; height: auto; }
+  .pages { flex-flow: row wrap; padding: 10px 14px; }
+  .pages a { min-height: 32px; font-size: 13px; gap: 6px; padding: 6px 9px; }
+  .pages a .icon { width: 15px; }
+}

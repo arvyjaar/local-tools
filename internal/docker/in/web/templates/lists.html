@@ -1,0 +1,160 @@
+{{/* Sizes load once a row is visible, or when sorting needs them; see data-lazy in ui.js. */}}
+
+{{define "resource-search"}}
+<label class="search-field">{{template "icon" "search"}}<input type="search" class="search" data-resource-search placeholder="{{.}}" aria-label="{{.}}" autocomplete="off"><kbd>/</kbd></label>
+{{end}}
+
+{{define "containers"}}
+<div class="toolbar" data-filters="resources">
+  {{template "resource-search" "Search containers…"}}
+  <select aria-label="Container state" data-state-filter>
+    <option value="">All states</option>
+    <option value="active">Active</option>
+    <option value="inactive">Inactive</option>
+  </select>
+  <span class="resource-count">{{.Summary}}</span>
+</div>
+<div class="table-wrap">
+<table id="resources" class="listing" data-selection-form="selection" data-table="docker-containers">
+  <thead><tr>
+    {{template "select-all" .}}
+    <th><button type="button" class="sort" data-sort="name">Name</button></th>
+    <th>State</th>
+    <th class="optional">Image</th>
+    <th class="optional">Ports</th>
+    <th class="num"><button type="button" class="sort" data-sort="size">Size</button></th>
+    <th class="actions"></th>
+  </tr></thead>
+  {{range .Groups}}
+  <tbody>
+    {{template "group" .}}
+    {{range .Items}}
+    <tr>
+      <td class="select">{{if .CanRemove}}<input type="checkbox" name="id" value="{{.ID}}" form="selection" data-select aria-label="Select {{.Name}}" data-label="{{.Name}}">{{end}}</td>
+      <td class="name">{{.Name}}</td>
+      <td><span class="badge badge-{{.Badge}}" data-state="{{.FilterState}}">{{.Status}}</span></td>
+      <td class="optional name image-name">{{.Image}}</td>
+      <td class="optional">{{range .Ports}}<div class="port">{{.}}</div>{{end}}</td>
+      <td class="num muted" data-lazy hx-get="{{.SizeURL}}" hx-trigger="intersect once, load-lazy once" hx-target="this" hx-swap="outerHTML">…</td>
+      <td class="actions">
+        <button type="button" class="ghost icon-button" hx-get="{{.LogsURL}}" hx-target="#logs-body" title="Logs" aria-label="Logs">{{template "icon" "logs"}}<span class="visually-hidden">Logs</span></button>
+        {{if .Running}}
+        <button type="button" class="ghost icon-button" hx-post="{{.RestartURL}}" hx-disabled-elt="this" title="Restart" aria-label="Restart">{{template "icon" "restart"}}<span class="visually-hidden">Restart</span></button>
+        <button type="button" class="ghost icon-button" hx-post="{{.StopURL}}" hx-disabled-elt="this" title="Stop" aria-label="Stop">{{template "icon" "stop"}}<span class="visually-hidden">Stop</span></button>
+        {{else}}
+        <button type="button" class="ghost icon-button" hx-post="{{.StartURL}}" hx-disabled-elt="this" title="Start" aria-label="Start">{{template "icon" "start"}}<span class="visually-hidden">Start</span></button>
+        {{end}}
+        {{if .CanRemove}}<button type="button" class="danger icon-button" hx-post="{{.RemoveURL}}" hx-confirm="Remove container “{{.Name}}”?"
+                data-confirm-detail="Its volumes stay. Files it wrote elsewhere are lost." data-confirm-action="Remove" title="Remove" aria-label="Remove">{{template "icon" "remove"}}<span class="visually-hidden">Remove</span></button>{{end}}
+      </td>
+    </tr>
+    {{end}}
+  </tbody>
+  {{else}}<tbody><tr class="fixed-row"><td colspan="7" class="empty">{{template "icon" "containers"}}No containers.</td></tr></tbody>
+  {{end}}
+  <tfoot hidden data-no-match><tr><td class="empty" colspan="7">No matching resources. Try another search or filter.</td></tr></tfoot>
+</table>
+</div>
+{{template "selection" "/docker/containers/remove"}}
+{{end}}
+
+{{define "group"}}
+<tr class="fixed-row group-row"><th colspan="7" scope="rowgroup"><div class="group-head">
+  <span class="group-label">{{if .Cluster}}<span title="Protected: it belongs to k3d">{{template "icon" "lock"}} {{.Label}}</span> <span class="tag cluster-tag">k3d</span>
+  {{else if .Project}}{{.Project}} <span class="tag">compose</span>
+  {{else}}Other containers{{end}}</span>
+  <span class="group-count">{{.Active}} of {{.Count}} running</span>
+  {{if .Grouped}}<span class="group-actions">
+    {{if .Startable}}<button type="button" hx-post="{{.StartURL}}" hx-disabled-elt="this">{{template "icon" "start"}}<span>Start all</span></button>{{end}}
+    {{if .Active}}<button type="button" hx-post="{{.StopURL}}" hx-disabled-elt="this">{{template "icon" "stop"}}<span>Stop all</span></button>{{end}}
+  </span>{{end}}
+</div></th></tr>
+{{end}}
+
+{{define "usage-filter"}}
+<select aria-label="Resource usage" data-state-filter>
+  <option value="">All usage</option>
+  <option value="used">Used</option>
+  <option value="unused">Unused</option>
+</select>
+{{end}}
+
+{{define "used-by"}}
+<td data-state="{{.FilterState}}" class="name{{if .Unused}} muted{{end}}">{{if .Users}}{{.Users}}{{else}}unused{{end}}</td>
+{{end}}
+
+{{define "removal-lock"}}
+<span class="removal-lock" title="Cannot remove because {{.}}">{{template "icon" "lock"}}<span class="visually-hidden">Cannot remove because {{.}}</span></span>
+{{end}}
+
+{{define "images"}}
+<div class="toolbar" data-filters="resources">
+  {{template "resource-search" "Search images…"}}
+  {{template "usage-filter"}}
+  <span class="resource-count">{{.Summary}}</span>
+</div>
+<div class="table-wrap">
+<table id="resources" class="listing" data-selection-form="selection" data-table="docker-images">
+  <thead><tr>
+    {{template "select-all" .}}
+    <th><button type="button" class="sort" data-sort="name">Image</button></th>
+    <th>Used by</th>
+    <th class="modified"><button type="button" class="sort" data-sort="created">Created (UTC)</button></th>
+    <th class="num"><button type="button" class="sort" data-sort="size">Size</button></th>
+    <th class="actions"></th>
+  </tr></thead>
+  <tbody>
+  {{range .Items}}
+    <tr>
+      <td class="select">{{if .CanRemove}}<input type="checkbox" name="id" value="{{.ID}}" form="selection" data-select aria-label="Select {{.Name}}" data-label="{{.Name}}">{{end}}</td>
+      <td class="name">{{if .Tags}}{{range .Tags}}<div>{{.}}</div>{{end}}{{else}}<span class="tag" title="{{.ID}}">{{.Name}}</span>{{end}}{{template "cluster" .ClusterLabel}}</td>
+      {{template "used-by" .}}
+      <td class="modified" data-created="{{.Timestamp}}">{{.CreatedText}}</td>
+      <td class="num" data-size="{{.Size}}" title="Removing it frees {{.FreedText}}">{{.SizeText}}</td>
+      <td class="actions">{{if .CanRemove}}<button type="button" class="danger icon-button" hx-post="{{.RemoveURL}}" hx-confirm="Remove image “{{.Name}}”?"
+              data-confirm-detail="{{.TagWarning}}It has to be downloaded or built again when needed." data-confirm-action="Remove" title="Remove" aria-label="Remove">{{template "icon" "remove"}}<span class="visually-hidden">Remove</span></button>{{else}}{{template "removal-lock" .Blocked}}{{end}}</td>
+    </tr>
+  {{else}}<tr class="fixed-row"><td colspan="6" class="empty">{{template "icon" "images"}}No images.</td></tr>
+  {{end}}
+  </tbody>
+  <tfoot hidden data-no-match><tr><td class="empty" colspan="6">No matching resources. Try another search or filter.</td></tr></tfoot>
+</table>
+</div>
+{{template "selection" "/docker/images/remove"}}
+{{end}}
+
+{{define "volumes"}}
+<div class="toolbar" data-filters="resources">
+  {{template "resource-search" "Search volumes…"}}
+  {{template "usage-filter"}}
+  <span class="resource-count">{{.Summary}}</span>
+</div>
+<div class="table-wrap">
+<table id="resources" class="listing" data-selection-form="selection" data-table="docker-volumes">
+  <thead><tr>
+    {{template "select-all" .}}
+    <th><button type="button" class="sort" data-sort="name">Volume</button></th>
+    <th>Used by</th>
+    <th class="modified"><button type="button" class="sort" data-sort="created">Created (UTC)</button></th>
+    <th class="num"><button type="button" class="sort" data-sort="size">Size</button></th>
+    <th class="actions"></th>
+  </tr></thead>
+  <tbody>
+  {{range .Items}}
+    <tr>
+      <td class="select">{{if .CanRemove}}<input type="checkbox" name="id" value="{{.Name}}" form="selection" data-select aria-label="Select {{.Name}}" data-label="{{.Name}}" data-protected>{{end}}</td>
+      <td class="name" title="{{.Name}}">{{.DisplayName}}{{if .Project}}<span class="tag" title="Docker compose project">{{.Project}}</span>{{end}}{{template "cluster" .ClusterLabel}}</td>
+      {{template "used-by" .}}
+      <td class="modified" data-created="{{.Timestamp}}">{{.CreatedText}}</td>
+      <td class="num muted" data-lazy hx-get="{{.SizeURL}}" hx-trigger="intersect once, load-lazy once" hx-target="this" hx-swap="outerHTML">…</td>
+      <td class="actions">{{if .CanRemove}}<button type="button" class="danger icon-button" hx-post="{{.RemoveURL}}" hx-confirm="Remove volume “{{.DisplayName}}”?"
+              data-confirm-detail="The data in it cannot be recovered." data-confirm-name="{{.Name}}" data-confirm-why="This deletes data." data-confirm-action="Remove" title="Remove" aria-label="Remove">{{template "icon" "remove"}}<span class="visually-hidden">Remove</span></button>{{else}}{{template "removal-lock" .Blocked}}{{end}}</td>
+    </tr>
+  {{else}}<tr class="fixed-row"><td colspan="6" class="empty">{{template "icon" "volumes"}}No volumes.</td></tr>
+  {{end}}
+  </tbody>
+  <tfoot hidden data-no-match><tr><td class="empty" colspan="6">No matching resources. Try another search or filter.</td></tr></tfoot>
+</table>
+</div>
+{{template "selection" "/docker/volumes/remove"}}
+{{end}}

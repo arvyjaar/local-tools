@@ -1,0 +1,34 @@
+{{define "title"}}{{if .Prefix}}{{.Title}} · {{end}}{{.Bucket}} · S3 Manager{{end}}
+
+{{define "head"}}
+  <link rel="stylesheet" href="/s3/static/s3.css">
+  <script type="module" src="/s3/static/s3.js"></script>
+{{end}}
+
+{{define "sidebar-actions"}}
+{{/* Narrow screens only: the folder tree is collapsed behind this button. */}}
+<button type="button" class="tree-toggle" aria-controls="tree" aria-expanded="false">Folders</button>
+{{end}}
+
+{{define "sidebar"}}
+<nav id="tree" aria-label="Folders">
+  <div class="sidebar-label">S3 storage</div>
+  <a class="tree-root{{if .AtRoot}} current{{end}}" href="/s3/">{{template "icon" "bucket"}}{{.Bucket}}</a>
+  {{template "tree" .Tree}}
+</nav>
+{{end}}
+
+{{define "extra"}}
+  <!-- Uploads live outside #content, so one keeps going (and reports back) when the user opens
+       another folder meanwhile. The "Upload files" button and dropping files fill the input;
+       s3.js adds the folder to upload into. -->
+  <form id="upload-form" data-bucket="{{.Bucket}}" data-quiet hx-post="/s3/files" hx-target="#content" hx-encoding="multipart/form-data"
+        hx-trigger="change" hx-disabled-elt="find input">
+    <input id="upload-input" type="file" name="files" multiple class="visually-hidden" tabindex="-1">
+  </form>
+  <div id="upload-status" class="upload-status" role="status" hidden>
+    <span class="upload-status-text"></span>
+    <progress max="100" value="0"></progress>
+  </div>
+  <div class="drop-overlay" aria-hidden="true"><div class="drop-message"></div></div>
+{{end}}

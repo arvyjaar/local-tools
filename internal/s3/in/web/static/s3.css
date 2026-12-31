@@ -1,0 +1,158 @@
+/* The S3 section. Colours, tables, dialogs and layout come from ui.css. */
+
+.tree-toggle { display: none; }
+
+/* --- Folder tree --- */
+
+#tree { flex: 1; min-height: 0; overflow: auto; padding: 0 14px 32px; }
+.tree { list-style: none; margin: 0; padding: 0 0 0 14px; }
+#tree-nodes { padding-left: 0; }
+.tree summary {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.tree summary::-webkit-details-marker { display: none; }
+/* The arrow: clicking it (or anywhere on the row but the name) expands the folder. */
+.tree summary::before {
+  content: "";
+  border-right: 1.6px solid currentColor;
+  border-top: 1.6px solid currentColor;
+  height: 6px;
+  margin: 0 7px;
+  transform: rotate(45deg);
+  flex: none;
+  width: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 26px;
+  text-align: center;
+  transition: transform .1s;
+}
+.tree details[open] > summary::before { transform: rotate(135deg); }
+.tree details:has(> ul[data-empty]) > summary::before { visibility: hidden; }
+.tree summary a, .tree-root {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px 6px 3px;
+  overflow: hidden;
+  color: var(--text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tree summary:hover, .tree-root:hover { background: var(--hover); text-decoration: none; }
+.tree summary a:hover { text-decoration: none; }
+.tree summary.current, .tree-root.current { background: var(--selected); }
+.tree summary.current a, .tree-root.current { color: var(--accent); font-weight: 500; }
+.tree-root { margin-bottom: 4px; padding-left: 8px; border-radius: 6px; font-weight: 600; }
+.tree-loading { padding: 3px 24px; color: var(--muted); font-size: 12px; }
+
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 20px; font-size: 18px; min-height: 38px; overflow-wrap: anywhere; }
+.crumbs .sep { margin: 0 6px; color: var(--muted); }
+.crumb-current { font-weight: 670; font-size: 24px; letter-spacing: -.03em; }
+
+.upload-button .when-busy, .uploading .upload-button .when-idle { display: none; }
+.uploading .upload-button .when-busy { display: inline; }
+.uploading .upload-button { opacity: .7; cursor: progress; }
+
+
+.lock {
+  margin-left: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: var(--violet);
+  background: color-mix(in srgb, currentColor 11%, var(--surface));
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: help;
+}
+
+/* --- Uploads, dropping files --- */
+
+.upload-status {
+  position: fixed;
+  left: calc(var(--rail-width) + var(--sidebar-width) + 20px);
+  bottom: 20px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(340px, calc(100vw - 40px));
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+  box-shadow: 0 6px 20px rgb(0 0 0 / .15);
+  overflow-wrap: anywhere;
+}
+.upload-status[hidden] { display: none; }
+.upload-status progress { width: 100%; height: 7px; accent-color: var(--accent); }
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  place-items: center;
+  border: 3px dashed var(--accent);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  pointer-events: none;
+}
+.dropping .drop-overlay { display: grid; }
+.drop-message {
+  padding: 14px 22px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 6px 24px rgb(0 0 0 / .18);
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* --- Narrow screens: the tree folds behind a button in the header --- */
+
+@media (max-width: 800px) {
+  .sidebar-head { display: flex; padding: 10px 16px; }
+  .tree-toggle { display: inline-block; padding: 5px 10px; }
+  .tree-toggle::after { content: " ▾"; color: var(--muted); }
+  .tree-open .tree-toggle::after { content: " ▴"; }
+  #tree { display: none; max-height: 60vh; padding-bottom: 12px; }
+  .tree-open #tree { display: block; }
+}
+
+@media (max-width: 800px) {
+  .upload-status { left: 16px; bottom: 16px; }
+}
+
+.crumbs > .icon { width: 23px; height: 23px; color: var(--accent); margin-right: 4px; }
+.tree-root .icon, .tree summary a .icon, .folder .icon, .file .icon { margin-right: 8px; color: var(--accent); }
+.tree summary a .icon + .icon { width: 13px; color: var(--violet); }
+.tree-root { padding: 9px 10px; }
+.tree-root.current, .tree summary.current a { font-weight: 630; }
+.listing .file, .listing .folder { color: var(--text); }
+.listing .folder { font-weight: 610; }
+.listing .file .icon { color: var(--muted); }
+.listing a:hover { color: var(--accent); }
+.lock .icon { width: 12px; height: 12px; }
+.drop-message { color: var(--accent); font-weight: 620; }
+@media (max-width: 640px) {
+  .toolbar-actions { flex-basis: 100%; }
+  .crumb-current { font-size: 20px; }
+  .listing, .listing thead, .listing tbody { display: block; }
+  .listing tr { display: grid; grid-template-columns: 29px minmax(0, 1fr) 64px 78px; align-items: center; border-bottom: 1px solid var(--border); }
+  .listing thead { position: sticky; top: 0; z-index: 1; background: var(--subtle); }
+  .listing tr :is(th,td) { border: 0; box-shadow: none; width: auto; min-width: 0; }
+  .listing tr .pending { padding-left: 0; text-align: right; }
+  .listing .fixed-row td:last-child { grid-column: span 3; }
+  .listing .fixed-row .empty { grid-column: 1 / -1; }
+  .listing tr td.actions { padding-inline: 0 4px; white-space: nowrap; }
+  .listing .actions button { padding: 5px 3px; }
+  .listing a { overflow-wrap: anywhere; }
+  .listing .lock { white-space: normal; }
+  .listing .num { font-size: 11px; }
+  .listing td .lock { display: table; margin: 4px 0; }
+}

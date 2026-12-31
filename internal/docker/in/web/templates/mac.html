@@ -1,0 +1,28 @@
+{{/* Outside of "pages", which every opened page replaces, so that it stays and keeps its timer. */}}
+{{define "mac"}}
+<section class="mac" aria-label="This Mac" data-background hx-get="/docker/mac" hx-trigger="load, every 5s" hx-target="this" hx-swap="innerHTML">
+  <h2>{{template "icon" "activity"}}This Mac</h2>
+  <p class="muted">Reading…</p>
+</section>
+{{end}}
+
+{{define "mac-usage"}}
+<h2>{{template "icon" "activity"}}This Mac</h2>
+<div class="mac-row" title="{{.MemoryUsedText}} of {{.MemoryTotalText}} used, {{.MemoryLeftText}} left. That includes file caches, which macOS frees when needed.">
+  <span>Memory</span><span>{{.MemoryPercent}}% used</span>
+  <progress class="{{.MemoryTone}}" max="{{.MemoryTotal}}" value="{{.MemoryUsed}}" aria-label="Memory used"></progress>
+  <small>{{.MemoryUsedText}} of {{.MemoryTotalText}}</small>
+</div>
+{{if .Critical}}<span class="badge badge-bad">Memory is critically low</span>{{else if .Low}}<span class="badge badge-warn">Memory is running low</span>{{end}}
+<div class="mac-row" title="Of all cores together">
+  <span>CPU</span><span>{{.CPUUsed}}% used</span>
+  <progress max="100" value="{{.CPUUsed}}" aria-label="CPU used"></progress>
+</div>
+<div class="mac-row" title="{{.DiskUsedText}} of {{.DiskTotalText}} used, {{.DiskFreeText}} left">
+  <span>Disk</span><span>{{.DiskPercent}}% used</span>
+  <progress class="{{.DiskTone}}" max="{{.DiskTotal}}" value="{{.DiskUsed}}" aria-label="Disk used"></progress>
+  <small>{{.DiskFreeText}} available</small>
+</div>
+{{end}}
+
+{{define "mac-error"}}<h2>{{template "icon" "activity"}}This Mac</h2><p class="muted">Could not read memory, CPU and disk use.</p>{{end}}

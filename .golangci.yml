@@ -1,0 +1,107 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - depguard
+    - errorlint
+    - nilerr
+    - nolintlint
+    - wastedassign
+    - zerologlint
+  settings:
+    nolintlint:
+      require-specific: true
+      require-explanation: true
+    depguard:
+      rules:
+        # Default to standard library only. New tools cannot import or be imported
+        # by other tools, even before they receive their own dependency list.
+        shared-and-unregistered:
+          files:
+            - "**/internal/*.go"
+            - "**/internal/**/*.go"
+            - "!**/internal/docker/**/*.go"
+            - "!**/internal/s3/**/*.go"
+            - "!**/internal/ui/*.go"
+          list-mode: strict
+          allow: [$gostd]
+        ui:
+          files: ["**/internal/ui/*.go"]
+          list-mode: strict
+          allow: [$gostd, github.com/rs/zerolog$]
+        docker:
+          files: ["**/internal/docker/**/*.go"]
+          list-mode: strict
+          allow: [$gostd, github.com/rs/zerolog$, local-tools/internal/docker/, local-tools/internal/ui$, local-tools/internal/uitest$]
+        s3:
+          files: ["**/internal/s3/**/*.go"]
+          list-mode: strict
+          allow: [$gostd, github.com/rs/zerolog$, local-tools/internal/s3/, local-tools/internal/ui$, local-tools/internal/uitest$, github.com/minio/minio-go/v7$, github.com/minio/minio-go/v7/]
+        # Layer rules intersect with the tool rules above.
+        application:
+          files: &application-files ["**/internal/*/app/*.go", "**/internal/*/app/**/*.go"]
+          list-mode: strict
+          allow: [$gostd, local-tools/internal/docker/out/, local-tools/internal/docker/dockertest$]
+        # Keep this separate: $gostd expands to exact allowed imports.
+        application-transport:
+          files: *application-files
+          deny:
+            - {pkg: net/http, desc: "Keep HTTP in adapters"}
+            - {pkg: html/template, desc: "Render HTML in the UI"}
+            - {pkg: text/template, desc: "Keep templates out of services"}
+        driving:
+          files: ["**/internal/*/in/*.go", "**/internal/*/in/**/*.go", "!$test"]
+          list-mode: strict
+          allow: [$gostd, github.com/rs/zerolog$, local-tools/internal/docker/app$, local-tools/internal/s3/app$, local-tools/internal/ui$]
+        driven:
+          files: ["**/internal/*/out/*.go", "**/internal/*/out/**/*.go", "!$test"]
+          list-mode: strict
+          allow: [$gostd, local-tools/internal/s3/app$, github.com/minio/minio-go/v7$, github.com/minio/minio-go/v7/]
+        views:
+          files: ["**/internal/*/in/web/view.go", "**/internal/*/in/web/*_view.go", "**/internal/ui/view.go", "**/internal/ui/*_view.go"]
+          list-mode: strict
+          allow:
+            - cmp$
+            - fmt$
+            - path$
+            - regexp$
+            - slices$
+            - strconv$
+            - strings$
+            - local-tools/internal/docker/app$
+            - local-tools/internal/s3/app$
+            - local-tools/internal/ui$
+        renderer:
+          files: ["**/internal/ui/renderer.go"]
+          list-mode: strict
+          allow: [bytes$, fmt$, html/template$, io/fs$]
+        # The composition root, web handlers and response writers own logging.
+        logging:
+          files:
+            - "**/internal/*.go"
+            - "**/internal/**/*.go"
+            - "!**/internal/*/in/web/*.go"
+            - "!**/internal/ui/ui.go"
+            - "!**/internal/ui/response.go"
+            - "!$test"
+          deny:
+            - {pkg: github.com/rs/zerolog, desc: "Wrap errors and log at the boundary"}
+        logger-choice:
+          files: ["$all"]
+          deny:
+            - {pkg: log$, desc: "Use the injected zerolog logger at the boundary"}
+            - {pkg: log/slog, desc: "Use the injected zerolog logger at the boundary"}
+        production:
+          files: ["**/internal/**/*.go", "!$test"]
+          deny:
+            - {pkg: local-tools/internal/docker/dockertest, desc: "Fixtures belong in tests"}
+            - {pkg: local-tools/internal/uitest, desc: "Fixtures belong in tests"}
+
+formatters:
+  enable: [gofmt, goimports]
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

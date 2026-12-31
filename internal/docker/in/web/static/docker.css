@@ -1,0 +1,117 @@
+/* The Docker section. Colours, tables, dialogs and layout come from ui.css. */
+
+.docker-state { margin: 12px 8px; align-self: flex-start; padding: 5px 10px; font-size: 12px; }
+.port { white-space: nowrap; font: 12px var(--mono); color: var(--muted); }
+
+/* How much of the Mac's resources is used, in the sidebar. */
+.mac { margin: auto 14px 18px; padding: 15px; border: 1px solid var(--border); border-radius: var(--panel-radius); background: var(--surface); box-shadow: var(--shadow); font-size: 12px; }
+.mac h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; }
+.mac p { margin: 0; }
+.mac-row { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 5px 8px; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.mac-row progress { grid-column: 1 / -1; width: 100%; height: 6px; border: 0; border-radius: 3px; background: var(--hover); overflow: hidden; }
+.mac-row progress::-webkit-progress-bar { background: var(--hover); }
+.mac-row progress::-webkit-progress-value { background: var(--meter, var(--accent)); }
+.mac-row progress::-moz-progress-bar { background: var(--meter, var(--accent)); }
+.mac.outdated { opacity: .5; }
+
+/* Group headings for resources and cleanup categories. */
+.listing .group-row th { background: var(--subtle); padding-block: 9px; color: var(--text); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.listing tbody .group-row:hover { background: none; }
+@media (min-width: 641px) { .listing tbody:has(+ tbody) tr:last-child td { border-bottom: 1px solid var(--border); } }
+.group-head { display: flex; align-items: center; gap: 8px; }
+.group-head .tag { margin-left: 0; }
+.group-actions { display: flex; gap: 8px; margin-left: auto; }
+.group-row .group-count { color: var(--muted); font-size: 12px; font-weight: 400; }
+
+.machine-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+.machine-actions { display: flex; gap: 8px; margin-left: auto; }
+
+.machine-versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px; margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--border); }
+.machine-versions dt { font-size: 12px; color: var(--muted); }
+.machine-versions dd { margin: 5px 0 0; font: 13px var(--mono); overflow-wrap: anywhere; }
+
+/* --- Cleanup --- */
+
+.cleanup-protection { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.cleanup-protection .icon { color: var(--violet); margin-right: 4px; }
+#cleanup th[scope] { white-space: normal; }
+#cleanup .num { width: 1%; }
+#cleanup tbody .num { font-family: var(--mono); font-size: 12px; }
+#cleanup label { display: block; cursor: pointer; }
+#cleanup label .muted { font-weight: 400; margin-left: 5px; font-size: 13px; }
+.cleanup-hint { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 400; }
+.cleanup-toggle { border: none; padding: 0; background: none; font: inherit; white-space: normal; text-align: left; }
+.cleanup-toggle:hover { color: var(--accent); }
+.cleanup-toggle::before { content: ""; flex: none; width: 6px; height: 6px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+.cleanup-toggle[aria-expanded="true"]::before { transform: translateY(-2px) rotate(45deg); }
+#cleanup .group-count { color: var(--accent); }
+#cleanup .table-wrap { max-height: max(300px, calc(100dvh - 236px)); }
+@media (max-width: 800px) {
+  #cleanup .table-wrap { max-height: max(280px, calc(100dvh - 360px)); }
+}
+@media (max-width: 480px) {
+  #cleanup .selection-count { flex: 1; white-space: normal; font-size: 12px; }
+  #cleanup .selection-bar { width: calc(100% - 24px); }
+  #cleanup label .muted { display: block; margin-left: 0; }
+}
+
+@media (max-width: 900px) {
+  .listing .optional { display: none; }
+}
+
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.page-head h1 { margin: 0; }
+.removal-lock { display: inline-flex; padding: 7px; color: var(--muted); cursor: help; }
+.refresh { color: var(--accent); }
+.resource-count { margin-left: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.group-label { overflow-wrap: anywhere; }
+.group-label .icon { width: 14px; color: var(--violet); }
+.group-actions button { padding: 4px 9px; font-size: 12px; }
+.group-actions button:first-child { color: var(--accent); }
+.group-actions button .icon { width: 14px; height: 14px; }
+.group-actions[hidden] { display: none; }
+.cluster-tag { color: var(--accent); }
+.image-name { color: var(--muted); font: 12px var(--mono); }
+.mac h2 .icon { margin-right: 7px; color: var(--accent); }
+.mac small { grid-column: 1 / -1; color: var(--muted); font-size: 11px; }
+.mac-row span:first-child { font-weight: 580; }
+.mac-row span + span { color: var(--muted); }
+.mac-row .critical { --meter: var(--danger); }
+.mac-row .warning { --meter: var(--warn); }
+@media (max-width: 800px) {
+  .mac { display: none; }
+  .docker-state { margin: 4px 0; }
+  .page-head { margin-bottom: 12px; }
+}
+@media (max-width: 640px) {
+  .resource-count { font-size: 12px; }
+  .group-head { flex-wrap: wrap; }
+  .group-actions { margin-left: 0; }
+}
+
+/* A compact two-line resource row keeps every container action reachable on phones. */
+@media (max-width: 640px) {
+  .listing[data-table="docker-containers"] :is(thead, tbody, tr):not([hidden]) { display: block; }
+  .listing[data-table="docker-containers"] { display: block; }
+  .listing[data-table="docker-containers"] thead { position: sticky; top: 0; z-index: 1; }
+  .listing[data-table="docker-containers"] tr:not(.fixed-row, [hidden]) {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 7px 4px;
+    background-color: inherit;
+    border-bottom: 1px solid var(--border);
+  }
+  .listing[data-table="docker-containers"] thead tr:not(.fixed-row, [hidden]) { background: var(--subtle); }
+  .listing[data-table="docker-containers"] :is(td, th) { border: 0; box-shadow: none; padding-block: 3px; }
+  .listing[data-table="docker-containers"] .fixed-row th { display: block; padding: 10px 12px; }
+  .listing[data-table="docker-containers"] thead :is(th:nth-child(3), .actions) { display: none; }
+  .listing[data-table="docker-containers"] td:nth-child(3) { grid-row: 2; grid-column: 2; }
+  .listing[data-table="docker-containers"] .num { grid-row: 1; grid-column: 3; }
+  .listing[data-table="docker-containers"] .actions { grid-row: 2; grid-column: 3; white-space: nowrap; width: auto; }
+  .listing[data-table="docker-containers"] .badge { white-space: normal; overflow-wrap: anywhere; }
+  .listing[data-table="docker-containers"] .name { grid-column: 2; }
+  .listing[data-table="docker-containers"] tbody tr:not(.fixed-row):has(:checked) { background: var(--selected); }
+  .listing[data-table="docker-containers"] tr:last-child { border-bottom: 0; }
+  .listing[data-table="docker-containers"] tfoot:not([hidden]), .listing[data-table="docker-containers"] .empty { display: block; }
+}

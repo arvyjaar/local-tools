@@ -1,0 +1,71 @@
+async function run() {
+  const input = (selector, value) => {
+    const field = find(selector);
+    field.value = value;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  const count = () => document.querySelectorAll('#resources tbody tr:not(.fixed-row, [hidden])').length;
+  const selected = () => new FormData(find("#selection")).getAll("id");
+  const search = query => input("[data-resource-search]", query);
+  check(count() === 3, "missing container rows");
+  find(".select-all").click();
+  check(selected().join() === "c-old", "initial selection");
+  input("[data-state-filter]", "active");
+  check(count() === 1 && selected().length === 0, "hidden rows stayed selected");
+  check(find(".group-actions").hidden, "partially filtered group actions");
+  input("[data-state-filter]", "");
+  search("shop");
+  check(count() === 2, "project filter");
+  search("8080");
+  check(count() === 1, "port filter");
+  search("missing");
+  check(!find("[data-no-match]").hidden, "empty filter");
+  search("");
+  check(count() === 3, "reset filter");
+  search("shop");
+  const previous = find("#resources");
+  // The swapped sidebar links become boosted only after htmx settles the page.
+  const ready = () => !find("#content.htmx-settling");
+  find(".refresh").click();
+  await waitFor(() => !previous.isConnected && ready(), "refresh");
+  check(count() === 2 && find("[data-resource-search]").value === "shop", "filter lost on refresh");
+  find('.pages a[href="/docker/images"]').click();
+  await waitFor(() => ready() && find('[data-table="docker-images"]'), "images");
+  search("two:latest");
+  check(count() === 1, "tag filter after navigation");
+  find(".select-all").click();
+  check(selected().join() === "sha256:two", "select all included hidden images");
+  input("[data-state-filter]", "used");
+  check(!count() && !selected().length, "usage filter ignored search or kept hidden selection");
+  search("");
+  check(count() === 2, "used images");
+  input("[data-state-filter]", "unused");
+  check(count() === 3, "unused images");
+  find(".select-all").click();
+  check(selected().length === 2, "protected image selected");
+
+  find('.pages a[href="/docker/volumes"]').click();
+  await waitFor(() => ready() && find('[data-table="docker-volumes"]'), "volumes");
+  input("[data-state-filter]", "unused");
+  find(".select-all").click();
+  check(count() === 1 && selected().join() === "spare", "unused volumes");
+  input("[data-state-filter]", "used");
+  check(count() === 3 && !selected().length, "used volumes");
+
+  find('.pages a[href="/docker/cleanup"]').click();
+  await waitFor(() => find("#cleanup .selection-bar:not([hidden])"), "cleanup");
+  const cleanup = find("#cleanup");
+  check(find(".selection-count").textContent.includes("4.0 MiB"), "initial cleanup estimate");
+  find("[data-clear-selection]").click();
+  check(find(".selection-bar").hidden && !new FormData(cleanup).has("cache"), "clear cleanup");
+  const volume = find('.cleanup-item[name="volume"]');
+  const group = volume.closest("tbody");
+  group.querySelector(".group-all").click();
+  const toggle = group.querySelector(".cleanup-toggle");
+  toggle.click();
+  check(volume.closest("tr").hidden && new FormData(cleanup).get("volume") === "spare", "collapsed selection");
+  check(cleanup.dataset.confirmName === "1 volume", "volume confirmation missing");
+  toggle.click();
+  volume.click();
+  check(!cleanup.dataset.confirmName && find(".selection-bar").hidden, "stale volume confirmation");
+}

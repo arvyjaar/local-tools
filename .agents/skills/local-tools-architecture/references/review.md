@@ -1,0 +1,23 @@
+# Architecture review checklist
+
+Start with findings ordered by severity. Cite the file and line, observable consequence and recommended fix. Then reproduce the checklist below with the review scope and evidence for each verdict.
+
+Use `[x]` only for a verified pass. Leave `[ ]` for a violation, an unverified item or an item outside the review scope, and explicitly label which applies. Give a file, test or reason for each. Report the exact commands run and any skipped checks. A scoped review cannot certify the whole repository. An applicable failure blocks a clean verdict.
+
+- [ ] **Remove presentation logic from application services.** Trace service outputs through templates. Look for formatted units, visual separators, page labels, ready-made sentences and UI-specific flags. Preserve raw values and typed reasons. Distinguish business confirmation tokens from display copy.
+- [ ] **Make view builders completely independent.** Inspect arguments, receivers, closures, helper calls and view fields. Require data-only inputs and deterministic output. Reject services, clients, handlers, HTTP, htmx, logging, clocks, external I/O and hidden policy lookups. Test builders using ordinary values. Specifically check that S3 listing protection decisions are prepared before rendering.
+- [ ] **Introduce consistent file organization inside in/web.** Trace a route to its loader, builder, template and response. Keep loaders separate from view files, error mapping in errors.go and shared rendering free of tool-specific branches.
+- [ ] **Separate business errors from user-facing messages.** Follow a service refusal, an unexpected backend failure and a partial mutation. Check status, safe response body and headers, useful logging and preserved retry context. Test with a distinctive private error string.
+- [ ] **Name errors consistently.** Check package `errors.go` files, sentinel names and typed errors against [Go error wrapping](errors.md). Identify the caller that needs each classification.
+- [ ] **Wrap errors with useful context.** Trace an error through each layer. Check distinct operation context, necessary safe IDs, cause identity and cancellation. Verify span recording when tracing exists.
+- [ ] **Translate vendor errors in driven adapters.** Test that callers can match project errors and cannot recover private vendor types or sentinels. Check for sensitive text separately.
+- [ ] **Log failures once at the boundary.** Verify one event per unexpected failure, a fixed message, `.Err(err)`, safe snake_case fields and safe browser output. Check job completion after the initiating request ends.
+- [ ] **Separate HTTP response helpers from the shared UI renderer.** Require Page and Render to return complete bytes or an error. Check that handlers select fragments, response helpers own HTTP and htmx behavior, and broken renders discard partial output. File-level separation within internal/ui is intentional. Consider separate packages only when an enforced boundary justifies migration.
+- [ ] **Strengthen architectural tests.** Run `make check-architecture`. Review enforcement for the affected dependency direction and include a negative example when adding a guard. Check application, adapter and renderer tests separately. Document limits of static analysis.
+- [ ] **Make shared application logic more granular.** Check service ownership, explicit constructor wiring and shared capabilities. For Docker, verify the split between snapshot retrieval, relationship derivation, cluster detection and removal protection. Check that cleanup and individual removal agree and revalidate current state.
+- [ ] **Preserve tool and feature isolation.** Check disallowed imports, optional configuration, shared caches, background lifetimes, DOM state and events. Check version choices for new or changed dependencies.
+- [ ] **Enforce Go lint and package boundaries.** Record the golangci-lint version and `make check-architecture` result. Check depguard coverage for changed packages and justify each new suppression. Leave unchecked if lint failed or did not run.
+
+The mechanical check runs golangci-lint, the isolated depguard regression suite, the import and template tests, the presentation syntax checks and the shared UI tests. It checks direct dependencies in view files and the renderer, common ways to pass error text into HTTP responses, and the placement of named builders. Inspect aliases, callbacks, transitive calls and runtime effects manually. Passing checks alone do not prove purity.
+
+For behavior changes follow the verification guidance in SKILL.md and the applicable service or UI reference. Keep findings and checkboxes consistent. Never mark an item passed merely because it was a goal of a refactor.

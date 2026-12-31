@@ -1,0 +1,87 @@
+{{define "results"}}
+{{if .Query}}<p class="hint">{{.MatchCount}} for “{{.Query}}”{{if .Truncated}}; search stopped early, so narrow the query or search inside a subfolder{{end}}.</p>{{end}}
+{{/* ui.js sorts the rows in the page, since folder totals arrive after it: by the server's (name)
+     order, or by the data-size and data-modified values on cells. */}}
+<div class="table-wrap">
+<table class="listing" data-selection-form="selection" data-table="s3">
+  <thead>
+    <tr>
+      <th class="select"><input type="checkbox" class="select-all" title="Select all"></th>
+      <th><button type="button" class="sort" data-sort="name">Name</button></th>
+      <th class="num"><button type="button" class="sort" data-sort="size">Size</button></th>
+      <th class="modified"><button type="button" class="sort" data-sort="modified">Modified (UTC)</button></th>
+      <th class="actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+  {{if .ParentURL}}
+    <tr class="fixed-row"><td class="select"></td><td colspan="4"><a class="folder" href="{{.ParentURL}}" aria-label="Parent folder">{{template "icon" "folder"}}..</a></td></tr>
+  {{end}}
+  {{range .Rows}}
+    <tr data-sort-group="{{if .IsFolder}}0{{else}}1{{end}}">
+      <td class="select">
+        <input type="checkbox" name="key" value="{{.Key}}" form="selection" data-select aria-label="Select {{.Label}}" data-label="{{.Label}}"{{if .ConfirmName}} data-protected{{end}}>
+      </td>
+      <td class="name">
+        {{if .IsFolder}}<a class="folder" href="{{.URL}}">{{template "icon" "folder"}}<span>{{.Name}}</span></a>
+        {{else}}<a class="file" href="{{.URL}}" download hx-boost="false">{{template "icon" .FileIcon}}<span>{{.Name}}</span></a>{{end}}
+        {{if .Locked}}<span class="lock" title="Protected: deleting it requires typing its name{{if .ConfigLocked}}. Set in PROTECTED_PREFIXES, so it cannot be unlocked here{{end}}">{{template "icon" "lock"}} Protected{{if .ConfigLocked}} · config{{end}}</span>{{end}}
+        <button type="button" class="copy" data-copy="{{.Key}}" title="Copy path: {{.Key}}" aria-label="Copy path: {{.Key}}">{{template "icon" "copy"}}</button>
+      </td>
+      {{if .IsFolder}}
+      {{/* Totals need a full listing of the folder, so they load once the row scrolls into view
+           (or when sorting needs them); the response replaces this cell with the size and
+           modified cells. */}}
+      <td class="num pending" colspan="2" data-lazy hx-get="{{.StatsURL}}" hx-trigger="intersect once, load-lazy once"
+          hx-target="this" hx-swap="outerHTML">…</td>
+      {{else}}
+      <td class="num" data-size="{{.Bytes}}">{{.Size}}</td>
+      <td class="modified"{{if .Modified}} data-modified="{{.Timestamp}}"{{end}}>{{.Modified}}</td>
+      {{end}}
+      <td class="actions">
+        {{if .ShowProtection}}
+          {{if .Protected}}
+          <button type="button" class="ghost" hx-post="{{.ProtectionURL}}"
+                  hx-confirm="Remove protection from “{{.Name}}”?"
+                  data-confirm-detail="It can then be deleted without typing its name."
+                  data-confirm-action="Unlock">Unlock</button>
+          {{else}}
+          <button type="button" class="ghost" hx-post="{{.ProtectionURL}}"
+                  title="Require typing the name to delete this folder">Lock</button>
+          {{end}}
+        {{end}}
+        {{if .IsFolder}}
+        <button type="button" class="danger icon-button" title="Delete {{.Name}}" aria-label="Delete {{.Name}}" hx-delete="{{.DeleteURL}}"
+                hx-confirm="Delete folder “{{.Name}}”?"
+                data-confirm-detail="Every file and subfolder inside it will be permanently deleted. This cannot be undone."
+                {{with .ConfirmName}}data-confirm-name="{{.}}"{{end}}>{{template "icon" "remove"}}</button>
+        {{else}}
+        <button type="button" class="danger icon-button" title="Delete {{.Name}}" aria-label="Delete {{.Name}}" hx-delete="{{.URL}}"
+                hx-confirm="Delete “{{.Name}}”?" data-confirm-detail="This cannot be undone."
+                {{with .ConfirmName}}data-confirm-name="{{.}}"{{end}}>{{template "icon" "remove"}}</button>
+        {{end}}
+      </td>
+    </tr>
+  {{else}}
+    <tr class="fixed-row"><td colspan="5" class="empty">{{template "icon" "folder"}}{{if .Query}}No matches.{{else}}This folder is empty. Drop files here or use <strong>Upload files</strong>.{{end}}</td></tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{if .ShowLimit}}
+<p class="hint">
+  Showing the first {{.EntryCount}} entries.
+  {{if .MoreURL}}
+  <a href="{{.MoreURL}}">Show {{.Step}} more</a> ·
+  <a href="{{.MaxURL}}">Show up to {{.Max}}</a>
+  {{else}}Search to find the others.{{end}}
+</p>
+{{end}}
+{{end}}
+
+{{define "stats"}}
+<td class="num" data-size="{{.Bytes}}" title="{{.Title}}">{{.Size}}</td>
+<td class="modified"{{if .Modified}} data-modified="{{.Timestamp}}"{{end}}>{{if .Modified}}{{.Modified}}{{end}}</td>
+{{end}}
+
+{{define "stats-error"}}<td class="num muted" colspan="2" title="Could not read folder totals">?</td>{{end}}

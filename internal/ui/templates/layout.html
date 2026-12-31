@@ -1,0 +1,80 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{template "title" .Data}}</title>
+  <!-- htmx settings (https://htmx.org/docs/#config): history restores after a cache miss do not
+       send HX-Request, so they get the full page; invalid forms show the browser's messages instead
+       of silently not submitting; htmx never evaluates code from attributes or responses. -->
+  <meta name="htmx-config" content='{"historyRestoreAsHxRequest":false,"reportValidityOfForms":true,"allowEval":false,"allowScriptTags":false}'>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/ui.css">
+  <!-- Third-party code lives in static/vendor/. htmx from https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js;
+       the integrity hash is the one published at https://htmx.org/docs/#installing, so the browser
+       refuses a modified file. To upgrade, replace the file, its name here and the hash. -->
+  <script src="/static/vendor/htmx-2.0.11.min.js" integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"></script>
+  <script type="module" src="/static/ui.js"></script>
+  {{block "head" .Data}}{{end}}
+</head>
+<body>
+  <!-- Shown by ui.js while an element with data-shows-loading loads. -->
+  <div class="loading-bar" aria-hidden="true"></div>
+
+  <!-- Links inside load into #content and push their URL (hx-boost); elements making other
+       requests set their own hx-target. History snapshots save only this element, so toasts on
+       screen are not brought back as dead HTML by the back button. -->
+  <div class="layout" hx-boost="true" hx-target="#content" hx-history-elt>
+    <div class="tool-rail">
+      <span class="brand"><img src="/static/favicon.svg" alt="Local Tools" width="36" height="36"></span>
+      <!-- Each tool loads its own assets and contextual sidebar. -->
+      <nav class="sections" aria-label="Tools" hx-boost="false">
+        {{range .Sections}}<a href="{{.Path}}"{{if .Current}} class="current" aria-current="page"{{end}} title="{{.Name}}">{{template "icon" .Icon}}<span>{{.Name}}</span></a>
+        {{end}}
+      </nav>
+      <button type="button" class="sidebar-toggle" aria-controls="tool-sidebar" aria-expanded="true" aria-label="Toggle sidebar" title="Toggle sidebar">{{template "icon" "panel"}}</button>
+    </div>
+    <aside class="sidebar" id="tool-sidebar">
+      <div class="sidebar-head">
+        <span class="brand-name">Local Tools</span>
+        {{block "sidebar-actions" .Data}}{{end}}
+      </div>
+      {{block "sidebar" .Data}}{{end}}
+    </aside>
+    <main id="content" data-shows-loading>{{template "content" .Data}}</main>
+  </div>
+
+  {{block "extra" .Data}}{{end}}
+
+  <dialog id="confirm-dialog" class="form-dialog" aria-labelledby="confirm-message">
+    {{/* Cancel is not a submit button, so Delete is the form's default button: Enter in the name
+         field confirms, and does nothing while Delete is disabled. */}}
+    <form method="dialog">
+      <div class="dialog-icon">{{template "icon" "alert"}}</div>
+      <p id="confirm-message" class="confirm-message"></p>
+      <p id="confirm-detail" class="confirm-detail"></p>
+      <div id="confirm-typed" class="confirm-typed" hidden>
+        <label for="confirm-input"><span id="confirm-why"></span> Type <strong id="confirm-expected"></strong> to confirm.</label>
+        <input id="confirm-input" type="text" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="dialog-actions">
+        <button type="button" commandfor="confirm-dialog" command="close" autofocus>Cancel</button>
+        <button value="ok" class="danger-solid">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toasts, added by ui.js for the server's "notify" events. -->
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <template id="toast-template">
+    <div class="toast">
+      <span class="toast-icon">{{template "icon" "check"}}{{template "icon" "alert"}}</span>
+      <span class="toast-message"></span>
+      <button type="button" class="toast-close" aria-label="Dismiss">{{template "icon" "close"}}</button>
+    </div>
+  </template>
+</body>
+</html>
+{{end}}
+
+{{define "icon"}}<svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#{{.}}"></use></svg>{{end}}

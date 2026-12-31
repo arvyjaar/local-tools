@@ -1,0 +1,52 @@
+{{define "machine-update"}}
+<span id="docker-state" hx-swap-oob="true" class="docker-state badge badge-{{if .DockerRunning}}ok{{else}}off{{end}}">{{if .DockerRunning}}Docker is running{{else}}Docker is not running{{end}}</span>
+{{template "machine" .}}
+{{end}}
+
+{{define "colima"}}{{template "machine" .}}{{end}}
+{{define "machine"}}
+{{with .Machine}}
+<div id="machine"{{if .Doing}} hx-get="/docker/colima/state" hx-trigger="load delay:1500ms" hx-target="this" hx-swap="outerHTML"{{end}}>
+{{if $.Problem}}<div class="notice notice-bad">{{$.Problem}}</div>
+{{else}}
+  {{if .Failed}}<div class="notice notice-bad"><strong>The last action failed.</strong> Check the Local Tools log for details.</div>{{end}}
+  {{if .Outdated}}<div class="notice"><strong>The configured size is not applied yet.</strong> A restart applies it.<br>
+    Running: {{$.Size}}<br>
+    Configured: {{$.Configured}} <span class="muted">({{.ConfigFile}})</span></div>{{end}}
+  <div class="card">
+    <div class="machine-head">
+      <span class="badge badge-{{if .Doing}}warn{{else if .Running}}ok{{else}}off{{end}}"><strong>{{if .Doing}}{{$.Action}}…{{else if .Running}}Running{{else if .Exists}}Stopped{{else}}Not created yet{{end}}</strong></span>
+      <span class="muted">Profile {{.Profile}}{{if .Exists}} · {{$.Size}}{{end}}</span>
+      {{if $.Idle}}
+      <span class="machine-actions">
+        {{if .Running}}
+        <button type="button" hx-post="/docker/colima/act?action=restart" hx-target="#content" hx-confirm="Restart Colima?"
+                data-confirm-detail="{{$.Stops}}" data-confirm-action="Restart">Restart</button>
+        <button type="button" hx-post="/docker/colima/act?action=stop" hx-target="#content" hx-confirm="Stop Colima?"
+                data-confirm-detail="{{$.Stops}}" data-confirm-action="Stop">Stop</button>
+        {{else}}
+        <button type="button" class="primary" hx-post="/docker/colima/act?action=start" hx-target="#content">Start</button>
+        {{end}}
+      </span>
+      {{end}}
+    </div>
+    {{if .Doing}}<p class="muted">This can take a few minutes. You can leave this page meanwhile.</p>
+    {{else if .Running}}<div hx-get="/docker/colima/usage" hx-trigger="load" hx-target="this"><p class="muted">Reading memory and disk…</p></div>{{end}}
+    {{if $.Versions}}
+    <dl class="machine-versions">
+      {{range $.Versions}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}
+    </dl>
+    {{end}}
+  </div>
+{{end}}
+</div>
+{{end}}
+{{end}}
+
+
+{{define "usage"}}
+<div class="usage-row"><span>Memory</span><progress max="{{.MemoryTotal}}" value="{{.MemoryUsed}}"></progress><span>{{.Memory}}</span></div>
+<div class="usage-row"><span>Docker disk</span><progress max="{{.DiskTotal}}" value="{{.DiskUsed}}"></progress><span>{{.Disk}}</span></div>
+{{end}}
+
+{{define "usage-error"}}<p class="muted">Could not read memory and disk use.</p>{{end}}

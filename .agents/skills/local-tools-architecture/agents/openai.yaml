@@ -1,0 +1,4 @@
+interface:
+  display_name: "Local Tools Architecture"
+  short_description: "Design Go services, adapters and server-rendered htmx views"
+  default_prompt: "Use $local-tools-architecture to trace a Local Tools feature through its adapters and services, then verify the affected boundaries."
